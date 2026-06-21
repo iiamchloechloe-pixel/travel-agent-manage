@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>差旅管理后台 · 企业侧能力原型</title>
+<style>
+  :root{
+    --brand:#1677FF; --brand-active:#0E5FD6; --brand-soft:#E8F1FF; --brand-soft2:#F3F8FF;
+    --ok:#1AA260; --ok-soft:#E6F6EE; --warn:#E8870E; --warn-soft:#FDF1E2;
+    --danger:#E5484D; --danger-soft:#FCE8E9;
+    --ink:#1A2230; --ink-2:#5B6B7A; --ink-3:#93A1B0;
+    --line:#E6EBF2; --line-soft:#EEF2F7; --page:#F4F7FB; --surface:#FFFFFF;
+    /* dark sidebar */
+    --nav-bg:#0E2747; --nav-bg2:#0B2039; --nav-tx:rgba(255,255,255,.74);
+    --nav-hover:rgba(255,255,255,.08); --nav-on:rgba(22,119,255,.22); --nav-line:rgba(255,255,255,.10);
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(20,40,70,.04), 0 6px 18px rgba(20,40,70,.06);
+    --shadow-pop:0 12px 40px rgba(20,40,70,.18);
+    --side-w:228px; font-synthesis:none;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--page); font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;}
+  button{font-family:inherit}
+  ::selection{background:var(--brand-soft)}
+
+  /* ---------- shell ---------- */
+  .app{display:flex; min-height:100vh}
+  .side{width:var(--side-w); flex:0 0 var(--side-w); background:var(--nav-bg);
+    background-image:linear-gradient(180deg,var(--nav-bg),var(--nav-bg2));
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh; color:var(--nav-tx)}
+  .brand{display:flex; align-items:center; gap:11px; padding:20px 18px 16px}
+  .brand .logo{width:34px;height:34px;border-radius:9px;background:var(--brand);
+    display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 12px rgba(22,119,255,.5)}
+  .brand .bt{font-weight:700;font-size:15px;letter-spacing:.2px;color:#fff}
+  .brand .bs{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
+  .nav{padding:6px 12px; display:flex; flex-direction:column; gap:2px}
+  .nav-label{font-size:11px;color:rgba(255,255,255,.4);padding:14px 10px 6px;letter-spacing:.6px}
+  .nav-item{display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:var(--radius-sm);
+    color:var(--nav-tx); cursor:pointer; user-select:none; font-size:13.5px; transition:background .14s, color .14s}
+  .nav-item svg{width:18px;height:18px;flex:0 0 18px;opacity:.85}
+  .nav-item:hover{background:var(--nav-hover); color:#fff}
+  .nav-item.on{background:var(--nav-on); color:#fff; font-weight:600}
+  .nav-item.on svg{opacity:1;color:#7EB6FF}
+  .nav-item .count{margin-left:auto; background:var(--brand); color:#fff; font-size:11px;
+    min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:600}
+  .side-foot{margin-top:auto;padding:14px 16px;border-top:1px solid var(--nav-line);display:flex;align-items:center;gap:10px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .side-foot .nm{font-size:13px;font-weight:600;color:#fff}
+  .side-foot .rl{font-size:11px;color:rgba(255,255,255,.5)}
+  .side-foot .logout{margin-left:auto;width:30px;height:30px;border-radius:8px;border:none;background:transparent;
+    color:rgba(255,255,255,.6);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .side-foot .logout:hover{background:var(--nav-hover);color:#fff}
+
+  .main{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
+  .topbar{height:60px; background:var(--surface); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 24px; position:sticky; top:0; z-index:20}
+  .crumb{font-size:13px;color:var(--ink-3)}
+  .crumb b{color:var(--ink);font-weight:600;font-size:15px;margin-left:2px}
+  .top-spacer{flex:1}
+  .topsearch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 11px;height:36px;width:220px;color:var(--ink-3)}
+  .topsearch svg{width:16px;height:16px;flex:0 0 16px}
+  .topsearch input{border:none;outline:none;font-size:13px;flex:1;color:var(--ink);background:transparent}
+  .company{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;
+    padding:6px 11px;font-size:13px;color:var(--ink);cursor:pointer;background:var(--surface)}
+  .company:hover{border-color:var(--brand);color:var(--brand-active)}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+  .icon-btn:hover{color:var(--brand-active);border-color:var(--brand)}
+  .icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:2px solid #fff}
+  .content{padding:24px; max-width:1280px; width:100%}
+
+  /* ---------- bits ---------- */
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rpkpi{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .rpsel{border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:13px;color:var(--ink);background:#fff;font-family:inherit;cursor:pointer;outline:none}
+  .rpsel:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .chip{display:inline-flex;align-items:center;gap:5px;background:var(--brand-soft);color:var(--brand-active);border-radius:20px;padding:4px 5px 4px 12px;font-size:12.5px;font-weight:600}
+  .chip button{border:none;background:rgba(22,119,255,.18);color:var(--brand-active);width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .topsearch{position:relative}
+  .company{position:relative}
+  .pop{position:absolute;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-pop);z-index:56;display:none;overflow:hidden}
+  .pop.show{display:block}
+  .search-pop{left:0;width:330px;max-height:380px;overflow:auto}
+  .company-pop{right:0;width:230px}
+  .pop-group{font-size:11px;color:var(--ink-3);padding:10px 14px 4px;font-weight:600}
+  .pop-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+  .pop-item:hover{background:var(--line-soft)}
+  .pop-item .pi-ic{width:28px;height:28px;border-radius:7px;background:var(--brand-soft);color:var(--brand-active);display:flex;align-items:center;justify-content:center;flex:0 0 28px}
+  .pop-item .pi-mt{font-size:11px;color:var(--ink-3)}
+  .pop-item.sel{color:var(--brand-active);font-weight:600}
+  .pop-item.sel svg{margin-left:auto;color:var(--brand)}
+  .pop-empty{padding:18px;text-align:center;color:var(--ink-3);font-size:12.5px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:box-shadow .18s}
+  .card-h{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
+  .card-h h3{margin:0;font-size:15px;font-weight:600}
+  .card-h .sub{font-size:12px;color:var(--ink-3)}
+  .card-h .act{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .card-b{padding:16px 18px}
+  .stat{position:relative}
+  .stat .lab{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+  .stat .lab .ci{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .stat .val{font-size:28px;font-weight:700;margin-top:12px;letter-spacing:.2px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat .val small{font-size:15px;font-weight:600;color:var(--ink-2);margin-left:2px}
+  .delta{font-size:12px;margin-top:7px;display:inline-flex;align-items:center;gap:3px;font-weight:600}
+  .delta.up{color:var(--ok)} .delta.down{color:var(--danger)} .delta.flat{color:var(--ink-3)}
+  .delta svg{width:13px;height:13px}
+
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+  .tag.ok,.tag.pass{background:var(--ok-soft);color:var(--ok)}
+  .tag.over,.tag.warn{background:var(--warn-soft);color:var(--warn)}
+  .tag.info{background:var(--brand-soft);color:var(--brand-active)}
+  .tag.reject,.tag.danger{background:var(--danger-soft);color:var(--danger)}
+  .tag.grey{background:var(--line-soft);color:var(--ink-2)}
+  .tag .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;
+    padding:7px 14px;font-size:13px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:.14s;white-space:nowrap}
+  .btn:hover{border-color:var(--brand);color:var(--brand-active)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-active);color:#fff}
+  .btn.danger{color:var(--danger);border-color:var(--danger-soft)}
+  .btn.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--brand-active);padding:7px 8px}
+  .btn.ghost:hover{background:var(--brand-soft)}
+  .btn.sm{padding:5px 10px;font-size:12.5px}
+  .btn.block{width:100%;justify-content:center;padding:11px}
+
+  table.tbl{width:100%;border-collapse:collapse}
+  .tbl th{font-size:12px;color:var(--ink-3);font-weight:600;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--brand-soft2)}
+  .tbl td{padding:13px 14px;border-bottom:1px solid var(--line-soft);font-size:13.5px;vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tbody tr:hover{background:#FAFCFF}
+  .who{display:flex;align-items:center;gap:10px}
+  .who .av{width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand-active);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:0 0 30px}
+  .who .nm{font-weight:600}
+  .who .mt{font-size:11px;color:var(--ink-3)}
+  .money{font-variant-numeric:tabular-nums;font-weight:600}
+  .muted{color:var(--ink-3)}
+
+  .tabs{display:flex;gap:4px;background:var(--line-soft);padding:4px;border-radius:11px;width:max-content}
+  .tab{padding:7px 16px;border-radius:8px;font-size:13px;color:var(--ink-2);cursor:pointer;font-weight:500}
+  .tab.on{background:var(--surface);color:var(--brand-active);font-weight:600;box-shadow:0 1px 3px rgba(20,40,70,.08)}
+
+  .progress{height:8px;border-radius:6px;background:var(--line-soft);overflow:hidden}
+  .progress > i{display:block;height:100%;border-radius:6px;background:var(--brand)}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--ink-2)} .kv .v{font-weight:600;text-align:right}
+  .sect-t{font-size:12px;color:var(--ink-3);font-weight:600;margin:18px 0 8px;letter-spacing:.3px}
+  .line-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line-soft);border-radius:10px;margin-bottom:8px}
+  .line-item .li-m{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+  .note{background:var(--warn-soft);color:#9a5a00;border-radius:10px;padding:10px 12px;font-size:12.5px;display:flex;gap:8px}
+  .note svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px}
+  .empty{padding:42px;text-align:center;color:var(--ink-3);font-size:13px}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:12.5px;color:var(--ink-2);font-weight:600}
+  .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13.5px;color:var(--ink);
+    font-family:inherit;background:var(--surface);outline:none;transition:.14s}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .grid-f{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+
+  /* org tree */
+  .tree{display:flex;flex-direction:column;gap:2px}
+  .tnode{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;font-size:13.5px;color:var(--ink-2)}
+  .tnode:hover{background:var(--line-soft)}
+  .tnode.on{background:var(--brand-soft);color:var(--brand-active);font-weight:600}
+  .tnode .c{margin-left:auto;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .tnode.on .c{color:var(--brand-active)}
+  .tnode.child{margin-left:14px}
+  .tnode svg{width:15px;height:15px}
+
+  /* notifications */
+  .noti-scrim{position:fixed;inset:0;z-index:54;display:none}
+  .noti-scrim.show{display:block}
+  .noti-pop{position:fixed;top:58px;right:24px;width:346px;max-width:calc(100vw - 32px);background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-pop);opacity:0;transform:translateY(-6px);
+    pointer-events:none;transition:opacity .16s, transform .16s;z-index:55;overflow:hidden}
+  .noti-pop.show{opacity:1;transform:none;pointer-events:auto}
+  .noti-h{display:flex;align-items:center;gap:9px;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+  .noti-badge{background:var(--brand-soft);color:var(--brand-active);font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px}
+  .noti-read{margin-left:auto;font-size:12px;color:var(--brand-active);background:none;border:none;cursor:pointer;padding:2px}
+  .noti-read:hover{text-decoration:underline}
+  .noti-filter{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line-soft)}
+  .noti-filter button{font-size:12px;border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:3px 12px;cursor:pointer}
+  .noti-filter button.on{background:var(--brand-soft);border-color:transparent;color:var(--brand-active);font-weight:600}
+  .noti-list{max-height:380px;overflow:auto}
+  .noti-item{display:flex;gap:11px;padding:13px 16px;border-bottom:1px solid var(--line-soft);cursor:pointer;position:relative}
+  .noti-item:last-child{border-bottom:none}
+  .noti-item:hover{background:#FAFCFF}
+  .noti-item.unread{background:var(--brand-soft2)}
+  .ni-ic{width:34px;height:34px;border-radius:9px;flex:0 0 34px;display:flex;align-items:center;justify-content:center}
+  .ni-tt{font-size:13.5px;font-weight:600;color:var(--ink)}
+  .ni-ds{font-size:12px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+  .ni-tm{font-size:11px;color:var(--ink-3);margin-top:4px}
+  .ni-un{position:absolute;right:14px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+  .noti-f{padding:11px 16px;text-align:center;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+  .noti-empty{padding:34px;text-align:center;color:var(--ink-3);font-size:13px}
+
+  /* overlays */
+  .scrim{position:fixed;inset:0;background:rgba(15,28,46,.34);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:460px;max-width:92vw;background:var(--surface);
+    box-shadow:var(--shadow-pop);transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);z-index:45;display:flex;flex-direction:column}
+  .drawer.show{transform:translateX(0)}
+  .drawer-h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .drawer-h h3{margin:0;font-size:16px}
+  .drawer-b{padding:20px 22px;overflow:auto;flex:1}
+  .drawer-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+  .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-46%) scale(.98);opacity:0;pointer-events:none;
+    background:var(--surface);border-radius:16px;box-shadow:var(--shadow-pop);width:480px;max-width:92vw;z-index:46;transition:opacity .18s, transform .18s}
+  .modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .modal-h{padding:18px 22px 0;font-size:16px;font-weight:600}
+  .modal-h .ms{font-size:12.5px;color:var(--ink-3);font-weight:400;margin-top:3px}
+  .modal-b{padding:18px 22px} .modal-f{padding:0 22px 20px;display:flex;gap:10px;justify-content:flex-end}
+  .close{margin-left:auto;width:32px;height:32px;border-radius:8px;border:none;background:var(--line-soft);color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .close:hover{background:var(--line);color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;
+    background:#1A2230;color:#fff;padding:11px 18px;border-radius:11px;font-size:13.5px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .2s, transform .2s;display:flex;align-items:center;gap:9px}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast svg{width:17px;height:17px;color:#4ADE80}
+  .alert{display:flex;align-items:center;gap:12px;background:var(--danger-soft);border:1px solid #F6C5C7;border-radius:12px;padding:13px 16px;margin-bottom:16px;font-size:13.5px;color:#8E2C2F}
+  .alert svg{width:19px;height:19px;flex:0 0 19px;color:var(--danger)}
+  .alert b{font-weight:700}
+  .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+  .seg button{border:none;background:transparent;padding:7px 14px;font-size:13px;color:var(--ink-2);cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--brand);color:#fff;font-weight:600}
+
+  /* ---------- login ---------- */
+  .login{position:fixed;inset:0;z-index:70;display:flex;background:var(--surface)}
+  .login.hide{display:none}
+  .login .lpanel{flex:0 0 46%;background:var(--nav-bg);background-image:linear-gradient(150deg,#15315A,#0B2039);
+    color:#fff;padding:54px 56px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .login .lpanel .c1{position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(22,119,255,.18);right:-90px;top:-90px}
+  .login .lpanel .c2{position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05);left:-60px;bottom:40px}
+  .login .lbrand{display:flex;align-items:center;gap:12px;position:relative}
+  .login .lbrand .logo{width:42px;height:42px;border-radius:11px;background:var(--brand);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(22,119,255,.5)}
+  .login .lbrand b{font-size:18px}
+  .login h1{font-size:34px;line-height:1.3;margin:auto 0 14px;position:relative;font-weight:750}
+  .login .lsub{font-size:14px;color:rgba(255,255,255,.7);position:relative;margin-bottom:26px}
+  .login .lfeat{position:relative;display:flex;flex-direction:column;gap:12px}
+  .login .lfeat div{display:flex;align-items:center;gap:10px;font-size:13.5px;color:rgba(255,255,255,.85)}
+  .login .lfeat .ic{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:#7EB6FF}
+  .login .rpanel{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login .lform{width:340px;max-width:100%}
+  .login .lform h2{margin:0 0 6px;font-size:24px}
+  .login .lform p.t{margin:0 0 26px;color:var(--ink-3);font-size:13.5px}
+  .login .lrow{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 18px;font-size:12.5px;color:var(--ink-2)}
+  .login .lrow a{color:var(--brand-active);text-decoration:none;cursor:pointer}
+  .login .lchk{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .login .ldiv{display:flex;align-items:center;gap:10px;color:var(--ink-3);font-size:12px;margin:20px 0}
+  .login .ldiv:before,.login .ldiv:after{content:"";flex:1;height:1px;background:var(--line)}
+  .login .sso{display:flex;gap:10px}
+  .login .sso button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-size:13px;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+  .login .sso button:hover{border-color:var(--brand);color:var(--brand-active)}
+  .login .ifield{position:relative;margin-bottom:14px}
+  .login .ifield svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink-3)}
+  .login .ifield input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px 11px 38px;font-size:14px;outline:none;color:var(--ink)}
+  .login .ifield input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+
+  @media (max-width:1080px){ .grid4{grid-template-columns:repeat(2,1fr)} .grid3{grid-template-columns:1fr} .grid2{grid-template-columns:1fr} .rpkpi{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:820px){ .content{overflow-x:auto} table.tbl{min-width:560px} .topsearch{display:none} }
+  @media (max-width:860px){ .login .lpanel{display:none} }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<!-- ============ LOGIN ============ -->
+<div class="login" id="login">
+  <div class="lpanel">
+    <span class="c1"></span><span class="c2"></span>
+    <div class="lbrand">
+      <span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5"/></svg></span>
+      <b>差旅管理后台</b>
+    </div>
+    <h1>对话即服务<br>让企业差旅合规、高效、可控</h1>
+    <div class="lsub">差标前置管控 · 预算实时可视 · 审批随时随地</div>
+    <div class="lfeat">
+      <div><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>审批中心 · 差标自动校验</div>
+      <div><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>差标配置 · 预算管控</div>
+      <div><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>报表中心 · 成员与组织</div>
+    </div>
+  </div>
+  <div class="rpanel">
+    <div class="lform">
+      <h2>登录</h2>
+      <p class="t">使用企业账号登录管理后台</p>
+      <div class="ifield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
+        <input id="lg_user" value="hanxd@chenxing.com" autocomplete="username"></div>
+      <div class="ifield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input id="lg_pwd" type="password" value="demo1234" autocomplete="current-password"></div>
+      <div class="lrow">
+        <label class="lchk"><input type="checkbox" checked> 记住登录状态</label>
+        <a onclick="toast('请联系企业管理员重置密码')">忘记密码？</a>
+      </div>
+      <button class="btn primary block" onclick="doLogin()">登录</button>
+      <div class="ldiv">或使用</div>
+      <div class="sso">
+        <button onclick="doLogin()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-9 8.4 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5A8.38 8.38 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/></svg>企业微信</button>
+        <button onclick="doLogin()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8 12h8M12 8v8"/></svg>钉钉</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5"/></svg></div>
+      <div><div class="bt">差旅管理后台</div><div class="bs">企业侧能力 · 控制台</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="avatar">韩</div>
+      <div><div class="nm">韩晓东</div><div class="rl">差旅管理员</div></div>
+      <button class="logout" title="退出登录" onclick="logout()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">企业侧能力 ·<b id="crumb">概览</b></div>
+      <div class="top-spacer"></div>
+      <div class="topsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg><input id="globalSearch" placeholder="搜索成员 / 部门 / 单据" autocomplete="off" oninput="searchInput(this.value)" onfocus="searchInput(this.value)"><div class="pop search-pop" id="searchPop"></div></div>
+      <div class="company" onclick="toggleCompanyPop(event)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V7l6-3 6 3v14M10 9h.01M14 9h.01M10 13h.01M14 13h.01"/></svg>
+        <span class="cname">晨星科技集团</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+        <div class="pop company-pop" id="companyPop"></div>
+      </div>
+      <button class="icon-btn" id="notiBtn" onclick="toggleNoti()" aria-label="通知"><span class="dot" id="notiDot" style="display:none"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </button>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<div class="noti-scrim" id="notiScrim" onclick="closeNoti()"></div>
+<div class="noti-pop" id="notiPop" role="dialog" aria-label="通知">
+  <div class="noti-h">通知<span class="noti-badge" id="notiCount"></span><button class="noti-read" onclick="markAllRead()">全部已读</button></div>
+  <div class="noti-filter" id="notiFilter"></div>
+  <div class="noti-list" id="notiList"></div>
+  <div class="noti-f">仅展示近期通知</div>
+</div>
+
+<script>
+/* ============ icons ============ */
+const I = {
+  overview:'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+  approval:'M9 11l3 3 8-8M3 12l3 3M3 6h11M3 18h7',
+  standard:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+  budget:'M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z',
+  org:'M3 6h6v4H3zM15 6h6v4h-6zM9 18h6v4H9zM6 10v4h12v-4M12 14v4',
+  report:'M3 3v18h18M8 17V9M13 17V5M18 17v-6',
+  edit:'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',
+  check:'M20 6L9 17l-5-5', x:'M18 6L6 18M6 6l12 12', plus:'M12 5v14M5 12h14',
+  download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+  up:'M12 19V5M5 12l7-7 7 7', down:'M12 5v14M5 12l7 7 7-7',
+  cal:'M3 4h18v18H3zM16 2v4M8 2v4M3 10h18', user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  warn:'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
+  money:'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+  shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', pause:'M10 4H6v16h4zM18 4h-4v16h4z',
+  play:'M5 3l14 9-14 9V3z', search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
+  invite:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6'
+};
+function svg(d,sz=18,sw=2){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';}
+
+/* ============ data ============ */
+const NAV = [
+  {g:'工作台'},
+  {k:'overview', t:'概览', i:'overview'},
+  {k:'approval', t:'审批中心', i:'approval'},
+  {g:'管理'},
+  {k:'standard', t:'差标配置', i:'standard'},
+  {k:'budget', t:'预算管控', i:'budget'},
+  {k:'member', t:'成员与组织', i:'org'},
+  {k:'report', t:'报表中心', i:'report'},
+];
+
+let PENDING = [
+  {id:'A1', who:'王磊', dept:'销售部', role:'经理', type:'出行申请', title:'深圳 → 北京 · 机票', amount:1280, date:'06-18 14:22', comp:'超标',
+    over:'机票高于「经济舱」标准，超支 ¥320', budget:'销售部 Q2 预算剩余 32%', items:[['机票 深航 ZH9101（公务舱）',1280]]},
+  {id:'A2', who:'李娜', dept:'市场部', role:'员工', type:'报销单', title:'上海差旅报销 · 3 项', amount:2360, date:'06-18 10:05', comp:'合规',
+    over:'', budget:'市场部 Q2 预算剩余 11%（预警）', items:[['机票行程单',1180],['酒店住宿 2 晚',980],['市内交通',200]]},
+  {id:'A3', who:'张伟', dept:'研发部', role:'总监', type:'出行申请', title:'深圳 → 广州 · 高铁', amount:215, date:'06-17 17:40', comp:'合规',
+    over:'', budget:'研发部 Q2 预算剩余 60%', items:[['高铁 G1306（二等座）',215]]},
+  {id:'A4', who:'陈静', dept:'财务部', role:'员工', type:'报销单', title:'北京酒店住宿 · 2 晚', amount:1360, date:'06-17 09:12', comp:'超标',
+    over:'酒店均价高于「≤¥600/晚」标准，超支 ¥160', budget:'财务部 Q2 预算已超支', items:[['酒店住宿 2 晚（¥680/晚）',1360]]},
+  {id:'A5', who:'刘洋', dept:'销售部', role:'员工', type:'出行申请', title:'深圳 → 成都 · 机票', amount:980, date:'06-16 16:30', comp:'合规',
+    over:'', budget:'销售部 Q2 预算剩余 32%', items:[['机票 川航 3U8888（经济舱）',980]]},
+];
+let DONE = [
+  {id:'D1', who:'赵敏', dept:'市场部', role:'经理', type:'报销单', title:'广州差旅报销 · 2 项', amount:1640, date:'06-15 11:20', comp:'合规', result:'已通过'},
+  {id:'D2', who:'孙强', dept:'研发部', role:'员工', type:'出行申请', title:'深圳 → 杭州 · 机票', amount:1520, date:'06-14 15:02', comp:'超标', result:'已驳回', reason:'超经济舱标准，请改订合规舱位'},
+];
+let STANDARDS = [
+  {role:'高管', air:'商务舱', train:'商务座', hotel:1200, car:'专车', note:'国内国际通用'},
+  {role:'总监', air:'经济舱', train:'一等座', hotel:900, car:'网约车 舒适型', note:'长途可升舱报备'},
+  {role:'经理', air:'经济舱', train:'二等座', hotel:700, car:'网约车 经济型', note:'—'},
+  {role:'员工', air:'经济舱', train:'二等座', hotel:600, car:'网约车 经济型', note:'—'},
+];
+let BUDGETS = [
+  {dept:'销售部', year:1200000, used:816000}, {dept:'市场部', year:800000, used:712000},
+  {dept:'研发部', year:600000, used:243000}, {dept:'财务部', year:200000, used:208000},
+  {dept:'人力资源部', year:150000, used:69000}, {dept:'信息部', year:160000, used:74000},
+];
+let MEMBERS = [
+  {name:'韩晓东', dept:'信息部', level:'经理', role:'管理员', phone:'138****2046', status:'在职'},
+  {name:'王磊', dept:'销售部', level:'经理', role:'审批人', phone:'139****8821', status:'在职'},
+  {name:'李娜', dept:'市场部', level:'员工', role:'员工', phone:'137****5610', status:'在职'},
+  {name:'张伟', dept:'研发部', level:'总监', role:'审批人', phone:'135****3092', status:'在职'},
+  {name:'陈静', dept:'财务部', level:'员工', role:'员工', phone:'136****7745', status:'在职'},
+  {name:'刘洋', dept:'销售部', level:'员工', role:'员工', phone:'133****2210', status:'在职'},
+  {name:'赵敏', dept:'市场部', level:'经理', role:'审批人', phone:'150****6678', status:'在职'},
+  {name:'孙强', dept:'研发部', level:'员工', role:'员工', phone:'151****4023', status:'停用'},
+  {name:'周琳', dept:'人力资源部', level:'总监', role:'管理员', phone:'159****8890', status:'在职'},
+];
+const DEPTS = ['销售部','市场部','研发部','财务部','人力资源部','信息部'];
+
+const TREND = {labels:['1月','2月','3月','4月','5月','6月'], values:[182,205,176,243,228,261]};
+const TOPTRAV = [['王磊','销售部',9,18600],['张伟','研发部',7,15200],['李娜','市场部',6,12800],['刘洋','销售部',5,9600],['陈静','财务部',4,7400]];
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('zh-CN');
+const yuan = n => '¥' + fmt(n);
+const initial = nm => nm.slice(-2,-1) || nm[0];
+function ratioColor(r){ return r>1?'var(--danger)':(r>=0.85?'var(--warn)':'var(--brand)'); }
+function budgetStatus(r){ return r>1?['超支','danger']:(r>=0.85?['预警','warn']:['正常','grey']); }
+
+function lineChart(values, labels, opt={}){
+  const w=opt.w||560,h=opt.h||190,pl=34,pr=12,pt=14,pb=26,iw=w-pl-pr,ih=h-pt-pb;
+  const max=Math.max(...values)*1.15,X=i=>pl+iw*(i/(values.length-1)),Y=v=>pt+ih*(1-v/max);
+  let pts=values.map((v,i)=>[X(i),Y(v)]);
+  let line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  let area=line+` L ${X(values.length-1).toFixed(1)} ${pt+ih} L ${pl} ${pt+ih} Z`;
+  let grid='';for(let g=0;g<=3;g++){const y=pt+ih*g/3;grid+=`<line x1="${pl}" y1="${y}" x2="${w-pr}" y2="${y}" stroke="var(--line-soft)"/><text x="${pl-8}" y="${y+4}" font-size="10" fill="var(--ink-3)" text-anchor="end">${Math.round(max*(1-g/3))}</text>`;}
+  let xl=labels.map((l,i)=>`<text x="${X(i)}" y="${h-7}" font-size="10.5" fill="var(--ink-3)" text-anchor="middle">${l}</text>`).join('');
+  let dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="#fff" stroke="var(--brand)" stroke-width="2"/>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1677FF" stop-opacity=".18"/><stop offset="1" stop-color="#1677FF" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#lg)"/><path d="${line}" fill="none" stroke="var(--brand)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${dots}${xl}</svg>`;
+}
+function barChart(items, opt={}){
+  const w=opt.w||560,h=opt.h||200,pl=42,pr=10,pt=10,pb=26,iw=w-pl-pr,ih=h-pt-pb,n=items.length;
+  const max=Math.max(...items.map(d=>d[1]))*1.15,bw=Math.min(46,iw/n*0.55);
+  let grid='';for(let g=0;g<=3;g++){const y=pt+ih*g/3;grid+=`<line x1="${pl}" y1="${y}" x2="${w-pr}" y2="${y}" stroke="var(--line-soft)"/><text x="${pl-8}" y="${y+4}" font-size="10" fill="var(--ink-3)" text-anchor="end">${Math.round(max*(1-g/3))}</text>`;}
+  let bars=items.map((d,i)=>{const cx=pl+iw*((i+0.5)/n),bh=ih*(d[1]/max),y=pt+ih-bh;
+    return `<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="${d[2]||'var(--brand)'}"/><text x="${cx}" y="${y-6}" font-size="10.5" fill="var(--ink-2)" text-anchor="middle" font-weight="600">${d[1]}</text><text x="${cx}" y="${h-8}" font-size="10.5" fill="var(--ink-3)" text-anchor="middle">${d[0]}</text>`;}).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">${grid}${bars}</svg>`;
+}
+function donut(segs, opt={}){
+  const sz=opt.sz||168,r=64,cx=sz/2,cy=sz/2,sw=20,C=2*Math.PI*r,total=segs.reduce((a,s)=>a+s[1],0);let off=0;
+  let arcs=segs.map(s=>{const len=C*s[1]/total;const el=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s[2]}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;off+=len;return el;}).join('');
+  const main=opt.center||(Math.round(segs[0][1]/total*100)+'%');
+  return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line-soft)" stroke-width="${sw}"/>${arcs}<text x="${cx}" y="${cy-2}" font-size="26" font-weight="700" fill="var(--ink)" text-anchor="middle">${main}</text><text x="${cx}" y="${cy+18}" font-size="11" fill="var(--ink-3)" text-anchor="middle">${opt.label||''}</text></svg>`;
+}
+function legendRows(items){return items.map(c=>`<div class="kv"><span class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c[2]};margin-right:8px"></span>${c[0]}</span><span class="v">${c[1]}%</span></div>`).join('');}
+function wan(n){ return n>=10000 ? '¥'+(n/10000).toFixed(1)+'万' : '¥'+fmt(n); }
+function lineChart2(series, labels, opt={}){
+  const w=opt.w||560,h=opt.h||196,pl=34,pr=12,pt=14,pb=26,iw=w-pl-pr,ih=h-pt-pb;
+  const max=Math.max(...series.flatMap(s=>s.values))*1.15||1;
+  const X=i=>pl+iw*(i/(labels.length-1)),Y=v=>pt+ih*(1-v/max);
+  let grid='';for(let g=0;g<=3;g++){const y=pt+ih*g/3;grid+=`<line x1="${pl}" y1="${y}" x2="${w-pr}" y2="${y}" stroke="var(--line-soft)"/><text x="${pl-8}" y="${y+4}" font-size="10" fill="var(--ink-3)" text-anchor="end">${Math.round(max*(1-g/3))}</text>`;}
+  let body=series.map(s=>{const dd=s.values.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+    const dash=s.dash?' stroke-dasharray="5 4"':'';
+    const dots=s.dash?'':s.values.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="#fff" stroke="${s.color}" stroke-width="2"/>`).join('');
+    return `<path d="${dd}" fill="none" stroke="${s.color}" stroke-width="2.2"${dash} stroke-linejoin="round" stroke-linecap="round"/>${dots}`;}).join('');
+  let xl=labels.map((l,i)=>`<text x="${X(i)}" y="${h-7}" font-size="10.5" fill="var(--ink-3)" text-anchor="middle">${l}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">${grid}${body}${xl}</svg>`;
+}
+
+/* ============ view router ============ */
+let view='overview';
+const RENDER={};
+function setView(k){
+  view=k;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('on', n.dataset.k===k));
+  $('#crumb').textContent = NAV.find(n=>n.k===k).t;
+  RENDER[k](); window.scrollTo(0,0);
+}
+function rerender(){ RENDER[view](); }
+
+/* ============ overview ============ */
+RENDER.overview=function(){
+  const overCount=PENDING.filter(p=>p.comp==='超标').length;
+  const cards=[
+    {lab:'本月差旅支出', ic:I.money, ci:'var(--brand)', cib:'var(--brand-soft)', val:wan(RDATA['本月'].total), d:['up','环比 +'+RDATA['本月'].mom+'%']},
+    {lab:'差标合规率', ic:I.shield, ci:'var(--ok)', cib:'var(--ok-soft)', val:RDATA['本月'].comp+'<small>%</small>', d:['up','较上月 +3pt']},
+    {lab:'待我审批', ic:I.approval, ci:'var(--warn)', cib:'var(--warn-soft)', val:PENDING.length+'<small> 单</small>', d:['flat', overCount+' 单超标待核']},
+    {lab:'年度预算使用率', ic:I.budget, ci:'var(--brand)', cib:'var(--brand-soft)', val:budgetUsePct()+'<small>%</small>', d:[budgetOverCount()?'down':'flat', budgetOverCount()?budgetOverCount()+' 个部门超支':'预算正常']},
+  ];
+  const statHtml=cards.map(c=>`<div class="card stat"><div class="card-b">
+      <div class="lab"><span class="ci" style="background:${c.cib};color:${c.ci}">${svg(c.ic,16)}</span>${c.lab}</div>
+      <div class="val">${c.val}</div>
+      <div class="delta ${c.d[0]}">${c.d[0]==='up'?svg(I.up,13):c.d[0]==='down'?svg(I.down,13):''}${c.d[1]}</div></div></div>`).join('');
+  const pend=PENDING.slice(0,4).map(p=>`<div class="line-item">
+      <div class="who"><div class="av">${initial(p.who)}</div><div><div class="nm" style="font-size:13.5px">${p.who} · ${p.title}</div><div class="mt">${p.type} · ${p.date}</div></div></div>
+      <span class="li-m">${yuan(p.amount)}</span>
+      <span class="tag ${p.comp==='超标'?'over':'ok'}" style="margin-left:10px"><span class="d"></span>${p.comp}</span></div>`).join('');
+  $('#view').innerHTML=`<div class="grid4">${statHtml}</div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><div class="card-h"><h3>差旅支出趋势</h3><span class="sub">近 6 个月 · 千元</span></div><div class="card-b">${lineChart(TREND.values,TREND.labels)}</div></div>
+      <div class="card"><div class="card-h"><h3>费用构成</h3><span class="sub">本月</span></div>
+        <div class="card-b" style="display:flex;align-items:center;gap:22px">${donut(COSTC.map(c=>[c[0],c[1],c[2]]),{label:'机票占比'})}<div style="flex:1">${legendRows(COSTC)}</div></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><div class="card-h"><h3>待审批</h3><div class="act"><button class="btn ghost sm" onclick="setView('approval')">全部审批${svg(I.approval,14)}</button></div></div><div class="card-b" style="padding-top:8px">${pend}</div></div>
+      <div class="card"><div class="card-h"><h3>各部门支出</h3><span class="sub">本年累计 · 千元</span></div><div class="card-b">${barChart(BUDGETS.map(b=>[b.dept.replace('部','').replace('人力资源','人资'),Math.round(b.used/1000),ratioColor(b.used/b.year)]))}</div></div>
+    </div>`;
+};
+
+/* ============ approval (desktop) ============ */
+let apCur='pending', apOverFirst=false;
+function toggleOverFirst(){ apOverFirst=!apOverFirst; rerender(); toast(apOverFirst?'已超标优先排序':'已恢复默认排序'); }
+RENDER.approval=function(){
+  $('#view').innerHTML=`<div class="card">
+    <div class="card-h" style="padding-bottom:16px">
+      <div class="tabs" id="apTabs">
+        <div class="tab ${apCur==='pending'?'on':''}" data-t="pending" onclick="apTab('pending')">待审批 (${PENDING.length})</div>
+        <div class="tab ${apCur==='done'?'on':''}" data-t="done" onclick="apTab('done')">已审批 (${DONE.length})</div>
+      </div>
+      <div class="act"><button class="btn sm ${apOverFirst?'primary':''}" onclick="toggleOverFirst()">超标优先</button></div>
+    </div><div id="apBody"></div></div>`;
+  apTab(apCur);
+};
+function apTab(t){
+  apCur=t;
+  document.querySelectorAll('#apTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  const body=$('#apBody');
+  if(t==='pending'){
+    if(!PENDING.length){body.innerHTML='<div class="empty">待审批已清空 · 干得漂亮</div>';return;}
+    const list = apOverFirst ? [...PENDING].sort((a,b)=>(b.comp==='超标')-(a.comp==='超标')) : PENDING;
+    body.innerHTML=`<table class="tbl"><thead><tr><th>申请人</th><th>类型</th><th>事项</th><th>金额</th><th>差标</th><th>提交时间</th><th style="text-align:right">操作</th></tr></thead><tbody>
+      ${list.map(p=>`<tr>
+        <td><div class="who"><div class="av">${initial(p.who)}</div><div><div class="nm">${p.who}</div><div class="mt">${p.dept} · ${p.role}</div></div></div></td>
+        <td><span class="tag ${p.type==='报销单'?'info':'grey'}">${p.type}</span></td>
+        <td>${p.title}</td><td class="money">${yuan(p.amount)}</td>
+        <td><span class="tag ${p.comp==='超标'?'over':'ok'}"><span class="d"></span>${p.comp}</span></td>
+        <td class="muted">${p.date}</td>
+        <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" onclick="openDetail('${p.id}')">查看</button> <button class="btn sm" onclick="reject('${p.id}')">驳回</button> <button class="btn primary sm" onclick="approve('${p.id}')">通过</button></td></tr>`).join('')}
+    </tbody></table>`;
+  } else {
+    body.innerHTML=`<table class="tbl"><thead><tr><th>申请人</th><th>类型</th><th>事项</th><th>金额</th><th>差标</th><th>结果</th><th>时间</th></tr></thead><tbody>
+      ${DONE.map(p=>`<tr style="cursor:pointer" onclick="openDoneDetail('${p.id}')">
+        <td><div class="who"><div class="av">${initial(p.who)}</div><div><div class="nm">${p.who}</div><div class="mt">${p.dept} · ${p.role}</div></div></div></td>
+        <td><span class="tag ${p.type==='报销单'?'info':'grey'}">${p.type}</span></td>
+        <td>${p.title}${p.reason?`<div class="mt" style="font-size:11px;color:var(--ink-3)">驳回原因：${p.reason}</div>`:''}</td>
+        <td class="money">${yuan(p.amount)}</td>
+        <td><span class="tag ${p.comp==='超标'?'over':'ok'}"><span class="d"></span>${p.comp}</span></td>
+        <td><span class="tag ${p.result==='已通过'?'pass':'reject'}">${p.result}</span></td>
+        <td class="muted">${p.date}</td></tr>`).join('')}
+    </tbody></table>`;
+  }
+}
+function findP(id){return PENDING.find(p=>p.id===id);}
+function openDoneDetail(id){
+  const p=DONE.find(x=>x.id===id); if(!p) return;
+  $('#drawer').innerHTML=`<div class="drawer-h">
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--brand-soft);color:var(--brand-active);display:flex;align-items:center;justify-content:center;font-weight:700">${initial(p.who)}</div>
+      <div><h3>${p.who} · ${p.type}</h3><div class="muted" style="font-size:12.5px">${p.dept} · ${p.role} · ${p.date}</div></div>
+      <button class="close" onclick="closeAll()">${svg(I.x,16)}</button></div>
+    <div class="drawer-b">
+      <div class="kv"><span class="k">事项</span><span class="v">${p.title}</span></div>
+      <div class="kv"><span class="k">金额</span><span class="v">${yuan(p.amount)}</span></div>
+      <div class="kv"><span class="k">差标</span><span class="v"><span class="tag ${p.comp==='超标'?'over':'ok'}"><span class="d"></span>${p.comp}</span></span></div>
+      <div class="kv"><span class="k">审批结果</span><span class="v"><span class="tag ${p.result==='已通过'?'pass':'reject'}">${p.result}</span></span></div>
+      ${p.reason?`<div class="note" style="margin-top:12px">${svg(I.warn,16)}<div><b>驳回原因：</b>${p.reason}</div></div>`:''}
+      ${p.items?`<div class="sect-t">费用明细</div>${p.items.map(it=>`<div class="line-item"><span>${it[0]}</span><span class="li-m">${yuan(it[1])}</span></div>`).join('')}`:''}
+    </div>
+    <div class="drawer-f"><button class="btn primary" onclick="closeAll()">关闭</button></div>`;
+  openScrim(); $('#drawer').classList.add('show');
+}
+function openDetail(id){
+  const p=findP(id); if(!p) return;
+  $('#drawer').innerHTML=`<div class="drawer-h">
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--brand-soft);color:var(--brand-active);display:flex;align-items:center;justify-content:center;font-weight:700">${initial(p.who)}</div>
+      <div><h3>${p.who} · ${p.type}</h3><div class="muted" style="font-size:12.5px">${p.dept} · ${p.role} · ${p.date}</div></div>
+      <button class="close" onclick="closeAll()">${svg(I.x,16)}</button></div>
+    <div class="drawer-b">
+      <div class="kv"><span class="k">事项</span><span class="v">${p.title}</span></div>
+      <div class="kv"><span class="k">合计金额</span><span class="v">${yuan(p.amount)}</span></div>
+      <div class="kv"><span class="k">差标校验</span><span class="v"><span class="tag ${p.comp==='超标'?'over':'ok'}"><span class="d"></span>${p.comp}</span></span></div>
+      <div class="sect-t">费用明细</div>
+      ${p.items.map(it=>`<div class="line-item"><span>${it[0]}</span><span class="li-m">${yuan(it[1])}</span></div>`).join('')}
+      ${p.over?`<div class="note">${svg(I.warn,16)}<div><b>差标提示：</b>${p.over}。通过即视为审批同意超标。</div></div>`:''}
+      <div class="sect-t">预算影响</div>
+      <div class="line-item" style="border:none;background:var(--brand-soft2)"><span>${p.budget}</span></div></div>
+    <div class="drawer-f"><button class="btn danger" onclick="reject('${p.id}')">驳回</button><button class="btn primary" onclick="approve('${p.id}')">通过</button></div>`;
+  openScrim(); $('#drawer').classList.add('show');
+}
+function approve(id){
+  const i=PENDING.findIndex(p=>p.id===id); if(i<0) return;
+  const p=PENDING.splice(i,1)[0]; p.result='已通过'; DONE.unshift(p);
+  let note='';
+  if(p.type==='报销单'){
+    const b=BUDGETS.find(x=>x.dept===p.dept);
+    if(b){ b.used+=p.amount; if(b.used>b.year) note='（'+p.dept+'预算已超支）'; }
+  }
+  closeAll(); refreshBadges(); rerender(); syncNotices(); toast('已通过 · '+p.who+' 的'+p.type+note);
+}
+function reject(id){
+  const p=findP(id); if(!p) return;
+  openModal('驳回审批', `${p.who} · ${p.title}`, `
+    <div class="field"><label>驳回原因（将通知申请人）</label>
+      <textarea id="rjReason" rows="3" placeholder="例如：超经济舱标准，请改订合规舱位后重新提交">${p.comp==='超标'?(p.over||'存在超标项，请调整后重新提交'):''}</textarea></div>
+    <div class="seg" style="margin-top:-4px">
+      <button onclick="qReason('超标，请改订合规项')">超标改订</button>
+      <button onclick="qReason('票据不完整，请补充')">票据不全</button>
+      <button onclick="qReason('超出部门预算')">预算超限</button></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn danger" onclick="doReject('${id}')">确认驳回</button>`);
+}
+function qReason(txt){ const t=$('#rjReason'); if(t) t.value=txt; }
+function doReject(id){
+  const reason=($('#rjReason')?.value||'').trim(); if(!reason){toast('请填写驳回原因');return;}
+  const i=PENDING.findIndex(p=>p.id===id); if(i<0) return;
+  const p=PENDING.splice(i,1)[0]; p.result='已驳回'; p.reason=reason; DONE.unshift(p);
+  closeAll(); refreshBadges(); rerender(); syncNotices(); toast('已驳回 · 已通知 '+p.who);
+}
+
+/* ============ standards ============ */
+RENDER.standard=function(){
+  $('#view').innerHTML=`<div class="card">
+      <div class="card-h"><h3>差旅标准配置</h3><span class="sub">按职级设定上限，预订与报销环节自动校验</span>
+        <div class="act"><button class="btn primary sm" onclick="addStandard()">${svg(I.plus,14)}新增职级</button></div></div>
+      <div class="card-b" style="padding:14px 0 0">
+        <table class="tbl"><thead><tr><th>职级</th><th>机票舱位</th><th>火车席别</th><th>酒店价格 / 晚</th><th>用车标准</th><th>备注</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>${STANDARDS.map((s,i)=>`<tr><td><span class="tag info" style="font-size:12.5px">${s.role}</span></td>
+            <td>${s.air}</td><td>${s.train}</td><td class="money">${yuan(s.hotel)}</td><td>${s.car}</td><td class="muted">${s.note}</td>
+            <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" onclick="editStandard(${i})">${svg(I.edit,14)}编辑</button> <button class="btn ghost sm" onclick="delStandard(${i})">删除</button></td></tr>`).join('')}</tbody></table>
+      </div></div>
+    <div class="card" style="margin-top:16px"><div class="card-b" style="display:flex;gap:12px;align-items:center;color:var(--ink-2);font-size:13px">${svg(I.warn,18)} 修改差标将在保存后对新发起的预订与报销即时生效；进行中的申请按提交时标准执行。</div></div>`;
+};
+function editStandard(i){
+  const s=STANDARDS[i];
+  openModal('编辑差标 · '+s.role, '设定该职级的出行上限', `
+    <div class="field"><label>职级名称</label><input id="f_role" value="${s.role}"></div>
+    <div class="grid-f">
+      <div class="field"><label>机票舱位</label><select id="f_air">${opts(['经济舱','超级经济舱','商务舱','头等舱'],s.air)}</select></div>
+      <div class="field"><label>火车席别</label><select id="f_train">${opts(['二等座','一等座','商务座'],s.train)}</select></div>
+      <div class="field"><label>酒店价格 / 晚（¥）</label><input id="f_hotel" type="number" value="${s.hotel}"></div>
+      <div class="field"><label>用车标准</label><select id="f_car">${opts(['网约车 经济型','网约车 舒适型','专车'],s.car)}</select></div></div>
+    <div class="field"><label>备注</label><input id="f_note" value="${s.note==='—'?'':s.note}" placeholder="可选"></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="saveStandard(${i})">保存差标</button>`);
+}
+function saveStandard(i){
+  const s=STANDARDS[i]; const oldRole=s.role;
+  const newRole=($('#f_role').value||'').trim()||s.role;
+  let moved=0;
+  if(newRole!==oldRole){ MEMBERS.forEach(m=>{ if(m.level===oldRole){ m.level=newRole; moved++; } }); }
+  s.role=newRole;
+  s.air=$('#f_air').value; s.train=$('#f_train').value; s.hotel=parseInt($('#f_hotel').value)||s.hotel;
+  s.car=$('#f_car').value; s.note=($('#f_note').value||'').trim()||'—';
+  closeAll(); rerender(); toast('差标已保存 · '+s.role+(moved?'（已同步 '+moved+' 名成员）':''));
+}
+function delStandard(i){
+  if(STANDARDS.length<=1){ toast('至少保留一个职级'); return; }
+  const r=STANDARDS[i].role;
+  openConfirm('删除职级「'+r+'」？', '删除后该职级不再参与差标校验，已绑定该职级的成员需重新指定。', ()=>{
+    STANDARDS.splice(i,1); closeAll(); rerender(); toast('已删除职级 · '+r);
+  }, true);
+}
+function addStandard(){ STANDARDS.push({role:'新职级',air:'经济舱',train:'二等座',hotel:600,car:'网约车 经济型',note:'—'}); rerender(); editStandard(STANDARDS.length-1); }
+function opts(arr,sel){ return arr.map(o=>`<option ${o===sel?'selected':''}>${o}</option>`).join(''); }
+function openConfirm(title,msg,onYes,danger){
+  window.__confirmYes=onYes;
+  openModal(title, '', `<p style="margin:0;color:var(--ink-2);font-size:13.5px;line-height:1.6">${msg}</p>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn ${danger?'danger':'primary'}" onclick="window.__confirmYes&&window.__confirmYes()">确定</button>`);
+}
+
+/* ============ budget ============ */
+RENDER.budget=function(){
+  const over=BUDGETS.filter(b=>b.used/b.year>1),warn=BUDGETS.filter(b=>{const r=b.used/b.year;return r>=0.85&&r<=1;});
+  let alert='';
+  if(over.length||warn.length) alert=`<div class="alert">${svg(I.warn,19)}<div><b>${over.length} 个部门已超支</b>${warn.length?`，${warn.length} 个部门接近预算上限（≥85%）`:''}。建议复核或调整年度预算。</div></div>`;
+  $('#view').innerHTML=alert+`<div class="card">
+      <div class="card-h"><h3>部门预算管控</h3><span class="sub">年度预算 · 实时使用情况</span>
+        <div class="act"><button class="btn sm" onclick="addBudget()">${svg(I.plus,14)}新增部门预算</button><button class="btn sm" onclick="exportModal('预算明细')">${svg(I.download,14)}导出</button></div></div>
+      <div class="card-b" style="padding:14px 0 4px">
+        <table class="tbl"><thead><tr><th>部门</th><th>年度预算</th><th>已使用</th><th>剩余</th><th style="width:200px">使用率</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>${BUDGETS.map((b,i)=>{const r=b.used/b.year,pct=Math.round(r*100),st=budgetStatus(r),col=ratioColor(r);
+            return `<tr><td><b style="cursor:pointer;color:var(--brand-active)" onclick="openBudgetDetail(${i})">${b.dept}</b></td><td class="money">${yuan(b.year)}</td><td class="money">${yuan(b.used)}</td>
+              <td class="money" style="color:${r>1?'var(--danger)':'var(--ink)'}">${yuan(b.year-b.used)}</td>
+              <td><div style="display:flex;align-items:center;gap:10px"><div class="progress" style="flex:1"><i style="width:${Math.min(pct,100)}%;background:${col}"></i></div><span style="font-variant-numeric:tabular-nums;font-weight:600;color:${col};min-width:38px">${pct}%</span></div></td>
+              <td><span class="tag ${st[1]}">${st[0]}</span></td>
+              <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" onclick="openBudgetDetail(${i})">明细</button> <button class="btn ghost sm" onclick="editBudget(${i})">${svg(I.edit,14)}调整</button></td></tr>`;}).join('')}</tbody></table>
+      </div></div>`;
+};
+function budgetUsePct(){ const u=BUDGETS.reduce((a,b)=>a+b.used,0), y=BUDGETS.reduce((a,b)=>a+b.year,0); return y?Math.round(u/y*100):0; }
+function budgetOverCount(){ return BUDGETS.filter(b=>b.used/b.year>1).length; }
+function budgetItems(b){ return [['机票',0.42],['酒店',0.30],['火车',0.14],['市内交通',0.08],['其他',0.06]].map(s=>[s[0],Math.round(b.used*s[1])]); }
+function openBudgetDetail(i){
+  const b=BUDGETS[i], r=b.used/b.year, pct=Math.round(r*100), col=ratioColor(r), st=budgetStatus(r);
+  $('#drawer').innerHTML=`<div class="drawer-h"><div><h3>${b.dept} · 预算明细</h3><div class="muted" style="font-size:12.5px">年度预算 ${yuan(b.year)}</div></div><button class="close" onclick="closeAll()">${svg(I.x,16)}</button></div>
+    <div class="drawer-b">
+      <div class="kv"><span class="k">已使用</span><span class="v">${yuan(b.used)}（${pct}%）</span></div>
+      <div class="kv"><span class="k">剩余</span><span class="v" style="color:${r>1?'var(--danger)':'var(--ink)'}">${yuan(b.year-b.used)}</span></div>
+      <div class="kv"><span class="k">状态</span><span class="v"><span class="tag ${st[1]}">${st[0]}</span></span></div>
+      <div style="margin:14px 0"><div class="progress"><i style="width:${Math.min(pct,100)}%;background:${col}"></i></div></div>
+      <div class="sect-t">消耗构成（按费用类型）</div>
+      ${budgetItems(b).map(it=>`<div class="line-item"><span>${it[0]}</span><span class="li-m">${yuan(it[1])}</span></div>`).join('')}
+    </div>
+    <div class="drawer-f"><button class="btn" onclick="closeAll()">关闭</button><button class="btn primary" onclick="editBudget(${i})">调整预算</button></div>`;
+  openScrim(); $('#drawer').classList.add('show');
+}
+function addBudget(){
+  const avail=DEPTS.filter(d=>!BUDGETS.find(b=>b.dept===d));
+  openModal('新增部门预算', '为尚未配置预算的部门设定年度额度',
+    avail.length?`<div class="field"><label>部门</label><select id="nb_dept">${opts(avail,avail[0])}</select></div>
+      <div class="field"><label>年度预算（¥）</label><input id="nb_year" type="number" value="300000"></div>`
+      :`<p style="margin:0;color:var(--ink-2);font-size:13.5px">所有部门均已配置预算。可在「成员与组织 · 管理部门」中新增部门后再来设定。</p>`,
+    avail.length?`<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="doAddBudget()">添加</button>`
+      :`<button class="btn primary" onclick="closeAll()">知道了</button>`);
+}
+function doAddBudget(){ const d=$('#nb_dept').value, y=parseInt($('#nb_year').value); if(!y||y<=0){toast('请输入有效预算');return;} BUDGETS.push({dept:d,year:y,used:0}); closeAll(); rerender(); toast('已新增预算 · '+d); }
+function editBudget(i){
+  const b=BUDGETS[i];
+  openModal('调整预算 · '+b.dept, '已使用 '+yuan(b.used)+'，本次仅调整年度预算额度', `
+    <div class="field"><label>年度预算（¥）</label><input id="b_year" type="number" value="${b.year}"></div>
+    <div class="note" style="background:var(--brand-soft);color:var(--brand-active)">${svg(I.warn,16)}<div>调整后将重新计算使用率与预警状态。</div></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="saveBudget(${i})">保存预算</button>`);
+}
+function saveBudget(i){ const v=parseInt($('#b_year').value); if(!v||v<=0){toast('请输入有效预算');return;} BUDGETS[i].year=v; closeAll(); rerender(); toast('预算已更新 · '+BUDGETS[i].dept); }
+
+/* ============ members & org ============ */
+let memSel='全部';
+RENDER.member=function(){
+  const counts={}; DEPTS.forEach(d=>counts[d]=MEMBERS.filter(m=>m.dept===d).length);
+  const total=MEMBERS.length, approvers=MEMBERS.filter(m=>m.role==='审批人').length, admins=MEMBERS.filter(m=>m.role==='管理员').length;
+  const tree=`<div class="tree">
+    <div class="tnode ${memSel==='全部'?'on':''}" onclick="memPick('全部')">${svg(I.org,15)}晨星科技集团<span class="c">${total}</span></div>
+    ${DEPTS.map(d=>`<div class="tnode child ${memSel===d?'on':''}" onclick="memPick('${d}')">${svg(I.user,15)}${d}<span class="c">${counts[d]}</span></div>`).join('')}
+  </div>`;
+  const list=MEMBERS.filter(m=>memSel==='全部'||m.dept===memSel);
+  const roleTag=r=>r==='管理员'?'<span class="tag info">管理员</span>':r==='审批人'?'<span class="tag ok">审批人</span>':'<span class="tag grey">员工</span>';
+  $('#view').innerHTML=`
+    <div class="grid3" style="margin-bottom:16px">
+      ${[['成员总数',total,I.user,'var(--brand)','var(--brand-soft)'],['审批人',approvers,I.approval,'var(--ok)','var(--ok-soft)'],['管理员',admins,I.shield,'var(--warn)','var(--warn-soft)']].map(c=>`<div class="card stat"><div class="card-b"><div class="lab"><span class="ci" style="background:${c[4]};color:${c[3]}">${svg(c[2],16)}</span>${c[0]}</div><div class="val">${c[1]}<small> 人</small></div></div></div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:248px 1fr;gap:16px">
+      <div class="card"><div class="card-h"><h3>组织架构</h3><div class="act"><button class="btn ghost sm" onclick="openDeptMgr()">${svg(I.edit,13)}管理</button></div></div><div class="card-b" style="padding:10px">${tree}</div></div>
+      <div class="card">
+        <div class="card-h"><h3>成员 · ${memSel}</h3><span class="sub">${list.length} 人</span>
+          <div class="act"><button class="btn primary sm" onclick="invite()">${svg(I.invite,14)}邀请成员</button></div></div>
+        <div class="card-b" style="padding:14px 0 4px">
+          <table class="tbl"><thead><tr><th>姓名</th><th>部门</th><th>职级 / 差标</th><th>角色</th><th>手机</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>${list.map(m=>{const gi=MEMBERS.indexOf(m);return `<tr>
+            <td><div class="who" style="cursor:pointer" onclick="openMember(${gi})"><div class="av">${initial(m.name)}</div><span class="nm">${m.name}</span></div></td>
+            <td class="muted">${m.dept}</td><td><span class="tag grey">${m.level}</span></td>
+            <td>${roleTag(m.role)}</td><td class="muted" style="font-variant-numeric:tabular-nums">${m.phone}</td>
+            <td><span class="tag ${m.status==='在职'?'ok':'grey'}">${m.status}</span></td>
+            <td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" onclick="openMember(${gi})">详情</button> <button class="btn ghost sm" onclick="toggleMember(${gi})">${m.status==='在职'?'停用':'启用'}</button></td></tr>`;}).join('')}
+          </tbody></table>
+          ${list.length?'':'<div class="empty">该部门暂无成员</div>'}
+        </div></div>
+    </div>`;
+};
+function openMember(i){
+  const m=MEMBERS[i]; const s=STANDARDS.find(x=>x.role===m.level);
+  $('#drawer').innerHTML=`<div class="drawer-h">
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--brand-soft);color:var(--brand-active);display:flex;align-items:center;justify-content:center;font-weight:700">${initial(m.name)}</div>
+      <div><h3>${m.name}</h3><div class="muted" style="font-size:12.5px">${m.dept} · ${m.level}</div></div>
+      <button class="close" onclick="closeAll()">${svg(I.x,16)}</button></div>
+    <div class="drawer-b">
+      <div class="kv"><span class="k">部门</span><span class="v">${m.dept}</span></div>
+      <div class="kv"><span class="k">职级（差标）</span><span class="v">${m.level}</span></div>
+      <div class="kv"><span class="k">角色</span><span class="v">${m.role}</span></div>
+      <div class="kv"><span class="k">手机</span><span class="v">${m.phone}</span></div>
+      <div class="kv"><span class="k">状态</span><span class="v"><span class="tag ${m.status==='在职'?'ok':'grey'}">${m.status}</span></span></div>
+      <div class="sect-t">对应差标</div>
+      <div class="line-item" style="background:var(--brand-soft2);border:none"><span>${s?`机票 ${s.air} · 火车 ${s.train} · 酒店 ≤${yuan(s.hotel)}/晚`:'该职级暂未配置差标'}</span></div>
+    </div>
+    <div class="drawer-f">
+      ${m.name==='韩晓东'?'':`<button class="btn danger" onclick="delMember(${i})">删除</button>`}
+      <button class="btn" onclick="toggleMember(${i})">${m.status==='在职'?'停用':'启用'}</button>
+      <button class="btn primary" onclick="editMember(${i})">编辑资料</button></div>`;
+  openScrim(); $('#drawer').classList.add('show');
+}
+function editMember(i){
+  const m=MEMBERS[i];
+  openModal('编辑成员 · '+m.name, '', `
+    <div class="grid-f">
+      <div class="field"><label>部门</label><select id="em_dept">${opts(DEPTS,m.dept)}</select></div>
+      <div class="field"><label>职级</label><select id="em_level">${opts(['员工','经理','总监','高管'],m.level)}</select></div></div>
+    <div class="grid-f">
+      <div class="field"><label>角色</label><select id="em_role">${opts(['员工','审批人','管理员'],m.role)}</select></div>
+      <div class="field"><label>手机</label><input id="em_phone" value="${m.phone==='未绑定'?'':m.phone}" placeholder="如 138****0000"></div></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="saveMember(${i})">保存</button>`);
+}
+function saveMember(i){
+  const m=MEMBERS[i];
+  m.dept=$('#em_dept').value; m.level=$('#em_level').value; m.role=$('#em_role').value;
+  m.phone=($('#em_phone').value||'').trim()||'未绑定';
+  closeAll(); rerender(); openMember(i); toast('已保存 · '+m.name);
+}
+function delMember(i){
+  const m=MEMBERS[i]; if(m.name==='韩晓东'){toast('不能删除当前管理员');return;}
+  openConfirm('删除成员「'+m.name+'」？', '删除后其将退出企业，相关历史记录保留。', ()=>{
+    MEMBERS.splice(i,1); closeAll(); rerender(); toast('已删除 · '+m.name);
+  }, true);
+}
+function openDeptMgr(){
+  const rows=DEPTS.map((d,i)=>{const cnt=MEMBERS.filter(m=>m.dept===d).length;
+    return `<div class="line-item"><input id="dm_${i}" value="${d}" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;outline:none"><span class="muted" style="font-size:12px;white-space:nowrap">${cnt} 人</span><button class="btn ghost sm" ${cnt?'disabled style="opacity:.35;cursor:not-allowed"':`onclick="delDept(${i})"`}>删除</button></div>`;}).join('');
+  openModal('管理部门', '重命名部门，或删除空部门、新增部门',
+    `<div style="max-height:240px;overflow:auto;margin-bottom:8px">${rows}</div>
+     <div class="line-item" style="border-style:dashed"><input id="dm_new" placeholder="新部门名称" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;outline:none"><button class="btn primary sm" onclick="addDept()">${svg(I.plus,13)}新增</button></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="saveDepts()">保存重命名</button>`);
+}
+function addDept(){
+  const v=($('#dm_new').value||'').trim(); if(!v){toast('请输入部门名称');return;}
+  if(DEPTS.includes(v)){toast('部门已存在');return;}
+  DEPTS.push(v); if(!BUDGETS.find(b=>b.dept===v)) BUDGETS.push({dept:v,year:100000,used:0}); if(DEPTCOMP[v]==null) DEPTCOMP[v]=90;
+  openDeptMgr(); toast('已新增部门 · '+v);
+}
+function delDept(i){
+  const d=DEPTS[i]; DEPTS.splice(i,1);
+  const bi=BUDGETS.findIndex(b=>b.dept===d); if(bi>=0) BUDGETS.splice(bi,1);
+  delete DEPTCOMP[d]; if(memSel===d) memSel='全部';
+  openDeptMgr(); toast('已删除部门 · '+d);
+}
+function saveDepts(){
+  let changed=0;
+  DEPTS.slice().forEach((d,i)=>{const nv=($('#dm_'+i)?.value||'').trim();
+    if(nv&&nv!==d){ DEPTS[i]=nv; MEMBERS.forEach(m=>{if(m.dept===d)m.dept=nv;}); const b=BUDGETS.find(x=>x.dept===d); if(b)b.dept=nv; if(DEPTCOMP[d]!=null){DEPTCOMP[nv]=DEPTCOMP[d];delete DEPTCOMP[d];} if(memSel===d)memSel=nv; changed++; }});
+  closeAll(); rerender(); toast(changed?'已保存部门变更':'无变更');
+}
+function memPick(d){ memSel=d; rerender(); }
+function toggleMember(i){ const m=MEMBERS[i]; m.status=m.status==='在职'?'停用':'在职'; closeAll(); rerender(); toast((m.status==='在职'?'已启用 · ':'已停用 · ')+m.name); }
+function invite(){
+  openModal('邀请成员','新成员将收到企业微信邀请并自动套用对应职级差标',`
+    <div class="field"><label>姓名</label><input id="m_name" placeholder="请输入姓名"></div>
+    <div class="grid-f">
+      <div class="field"><label>部门</label><select id="m_dept">${opts(DEPTS,DEPTS[0])}</select></div>
+      <div class="field"><label>职级</label><select id="m_level">${opts(['员工','经理','总监','高管'],'员工')}</select></div></div>
+    <div class="grid-f">
+      <div class="field"><label>角色</label><select id="m_role">${opts(['员工','审批人','管理员'],'员工')}</select></div>
+      <div class="field"><label>手机</label><input id="m_phone" placeholder="如 138****0000（可选）"></div></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="doInvite()">发送邀请</button>`);
+}
+function doInvite(){
+  const name=($('#m_name').value||'').trim(); if(!name){toast('请输入姓名');return;}
+  const phone=($('#m_phone').value||'').trim();
+  MEMBERS.push({name,dept:$('#m_dept').value,level:$('#m_level').value,role:$('#m_role').value,phone:phone||'待绑定',status:'在职'});
+  closeAll(); rerender(); toast('邀请已发送 · '+name);
+}
+
+/* ============ reports ============ */
+let rpRange='本季度', rpDept='全部部门', rpTab='支出分析';
+const RDATA={
+  '本月':   {total:261000, mom:8.2, perCap:3200, comp:86, days:2.6, trend:{labels:['第1周','第2周','第3周','第4周'], cur:[58,72,65,66], prev:[54,61,60,58]}},
+  '本季度': {total:712000, mom:5.4, perCap:8900, comp:85, days:2.8, trend:{labels:['4月','5月','6月'], cur:[243,228,261], prev:[210,205,232]}},
+  '本年':   {total:1296000,mom:12.0,perCap:16200,comp:84, days:3.0, trend:{labels:['1月','2月','3月','4月','5月','6月'], cur:[182,205,176,243,228,261], prev:[160,178,170,205,198,228]}},
+};
+const COSTC=[['机票',48,'#1677FF'],['酒店',31,'#1AA260'],['火车',12,'#E8870E'],['市内交通',5,'#7C5CFC'],['其他',4,'#93A1B0']];
+const DEPTCOMP={'销售部':82,'市场部':88,'研发部':90,'财务部':79,'人力资源部':93,'信息部':91};
+const OVERBYTYPE=[['机票超舱',42,'#1677FF'],['酒店超价',31,'#E8870E'],['火车升舱',18,'#1AA260'],['用车超标',9,'#93A1B0']];
+const OVERDETAIL=[['销售部','机票超舱',6,3820],['财务部','酒店超价',4,1360],['市场部','火车升舱',3,540],['研发部','用车超标',2,360]];
+const ROUTES=[['深圳-北京',86,'#1677FF'],['深圳-上海',72,'#1677FF'],['深圳-广州',64,'#1677FF'],['北京-上海',48,'#1677FF'],['深圳-成都',39,'#1677FF']];
+const TRAVELMODE=[['机票',58,'#1677FF'],['高铁',34,'#1AA260'],['自驾·其他',8,'#93A1B0']];
+const ADVBOOK=[['当天',12],['1-3天',38],['4-7天',34],['>7天',16]];
+const RTOP=[['王磊','销售部',9,18600,80],['张伟','研发部',7,15200,91],['李娜','市场部',6,12800,88],['刘洋','销售部',5,9600,84],['陈静','财务部',4,7400,75]];
+function usedTotal(){ return BUDGETS.reduce((a,b)=>a+b.used,0); }
+function deptShare(d){ const b=BUDGETS.find(x=>x.dept===d); const t=usedTotal(); return (b&&t)?b.used/t:0; }
+function rpCompute(){
+  const D=RDATA[rpRange], isAll=rpDept==='全部部门';
+  const total=isAll?D.total:Math.round(D.total*deptShare(rpDept));
+  const comp=isAll?D.comp:(DEPTCOMP[rpDept]||D.comp);
+  const head=isAll?0:(MEMBERS.filter(m=>m.dept===rpDept).length||1);
+  const perCap=isAll?D.perCap:Math.round(total/head);
+  return {D,isAll,total,comp,perCap};
+}
+RENDER.report=function(){
+  const c=rpCompute(), D=c.D;
+  const kpi=[
+    ['差旅总支出', wan(c.total), c.D.mom>=0?['up','环比 +'+D.mom+'%']:['down','环比 '+D.mom+'%']],
+    ['人均差旅成本', '¥'+fmt(c.perCap), ['flat', c.isAll?'全员均值':rpDept]],
+    ['差标合规率', c.comp+'%', c.comp>=85?['up','达标']:['down','需关注']],
+    ['平均报销时效', D.days+' 天', ['up','较上期 -0.3 天']],
+    ['预算执行率', budgetUsePct()+'%', ['flat','年度累计']],
+  ];
+  $('#view').innerHTML=`
+    <div class="filters">
+      <div class="seg">${['本月','本季度','本年'].map(r=>`<button class="${r===rpRange?'on':''}" onclick="rpSet('${r}')">${r}</button>`).join('')}</div>
+      <select class="rpsel" onchange="rpDeptSet(this.value)">${['全部部门',...DEPTS].map(d=>`<option ${d===rpDept?'selected':''}>${d}</option>`).join('')}</select>
+      ${c.isAll?'':`<span class="chip">已筛选：${rpDept}<button onclick="rpDeptSet('全部部门')" aria-label="清除">${svg(I.x,11)}</button></span>`}
+      <div style="flex:1"></div>
+      <button class="btn sm" onclick="customTime()">${svg(I.cal,14)}自定义时间</button>
+      <button class="btn primary sm" onclick="exportModal('报表')">${svg(I.download,14)}导出报表</button>
+    </div>
+    <div class="rpkpi">${kpi.map(k=>`<div class="card stat"><div class="card-b" style="padding:14px 16px">
+        <div class="lab" style="font-size:12.5px">${k[0]}</div>
+        <div class="val" style="font-size:23px;margin-top:8px">${k[1]}</div>
+        <div class="delta ${k[2][0]}">${k[2][0]==='up'?svg(I.up,12):k[2][0]==='down'?svg(I.down,12):''}${k[2][1]}</div></div></div>`).join('')}</div>
+    <div class="tabs" style="margin:18px 0 16px">${['支出分析','合规分析','出行分析'].map(t=>`<div class="tab ${t===rpTab?'on':''}" onclick="rpTabSet('${t}')">${t}</div>`).join('')}</div>
+    <div id="rpBody"></div>`;
+  renderRPTab();
+};
+function rpSet(r){ rpRange=r; rerender(); }
+function rpDeptSet(d){ rpDept=d; rerender(); }
+function rpTabSet(t){ rpTab=t; rerender(); }
+function renderRPTab(){
+  const c=rpCompute(), D=c.D, body=$('#rpBody'); if(!body) return;
+  const deptBars=BUDGETS.map(b=>[b.dept.replace('部','').replace('人力资源','人资'),Math.round(b.used/1000*(D.total/1296000)),ratioColor(b.used/b.year)]);
+  if(rpTab==='支出分析'){
+    body.innerHTML=`
+      <div class="grid2">
+        <div class="card"><div class="card-h"><h3>支出趋势</h3><span class="sub">${rpRange} · 千元</span></div>
+          <div class="card-b">${lineChart2([{values:D.trend.cur,color:'#1677FF'},{values:D.trend.prev,color:'#93A1B0',dash:true}],D.trend.labels)}
+            <div class="legend"><span><i style="background:#1677FF"></i>今年</span><span><i style="background:#93A1B0"></i>去年同期</span></div></div></div>
+        <div class="card"><div class="card-h"><h3>费用构成</h3><span class="sub">${rpRange} · 合计 ${wan(c.total)}</span></div>
+          <div class="card-b" style="display:flex;align-items:center;gap:20px">${donut(COSTC.map(x=>[x[0],x[1],x[2]]),{label:'机票占比'})}
+            <div style="flex:1">${COSTC.map(x=>`<div class="kv"><span class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${x[2]};margin-right:8px"></span>${x[0]}</span><span class="v">${x[1]}% · ${wan(Math.round(c.total*x[1]/100))}</span></div>`).join('')}</div></div></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="card"><div class="card-h"><h3>各部门支出</h3><span class="sub">${rpRange} · 千元</span></div><div class="card-b">${barChart(deptBars)}</div></div>
+        <div class="card"><div class="card-h"><h3>提前预订天数分布</h3><span class="sub">占比 %</span></div><div class="card-b">${barChart(ADVBOOK.map(a=>[a[0],a[1],'#1677FF']))}</div></div>
+      </div>`;
+  } else if(rpTab==='合规分析'){
+    const od = c.isAll?OVERDETAIL:OVERDETAIL.filter(o=>o[0]===rpDept);
+    body.innerHTML=`
+      <div class="grid2">
+        <div class="card"><div class="card-h"><h3>差标合规率</h3><span class="sub">${c.isAll?rpRange:rpDept}</span></div>
+          <div class="card-b" style="display:flex;align-items:center;gap:24px">${donut([['合规',c.comp,'#1AA260'],['超标',100-c.comp,'#E8870E']],{center:c.comp+'%',label:'合规率'})}
+            <div style="flex:1"><div class="kv"><span class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#1AA260;margin-right:8px"></span>合规预订</span><span class="v">${c.comp}%</span></div>
+              <div class="kv"><span class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#E8870E;margin-right:8px"></span>超标（已说明）</span><span class="v">${100-c.comp}%</span></div>
+              <div class="kv"><span class="k">较上期</span><span class="v" style="color:var(--ok)">+3pt</span></div></div></div></div>
+        <div class="card"><div class="card-h"><h3>超标构成</h3><span class="sub">按超标类型 · 占比 %</span></div><div class="card-b">${barChart(OVERBYTYPE.map(o=>[o[0],o[1],o[2]]))}</div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="card-h"><h3>各部门合规率</h3><span class="sub">%</span></div><div class="card-b">${barChart(DEPTS.map(d=>[d.replace('部','').replace('人力资源','人资'),DEPTCOMP[d],DEPTCOMP[d]>=85?'#1AA260':'#E8870E']))}</div></div>
+      <div class="card" style="margin-top:16px"><div class="card-h"><h3>超标明细</h3><span class="sub">${c.isAll?'全部部门':rpDept}</span></div>
+        <div class="card-b" style="padding:8px 0 4px"><table class="tbl"><thead><tr><th>部门</th><th>超标类型</th><th>笔数</th><th style="text-align:right">超标金额</th></tr></thead>
+          <tbody>${od.length?od.map(o=>`<tr><td><b>${o[0]}</b></td><td><span class="tag over">${o[1]}</span></td><td>${o[2]} 笔</td><td style="text-align:right" class="money">${yuan(o[3])}</td></tr>`).join(''):'<tr><td colspan="4"><div class="empty">该部门暂无超标记录</div></td></tr>'}</tbody></table></div></div>`;
+  } else {
+    const tt = c.isAll?RTOP:RTOP.filter(t=>t[1]===rpDept);
+    body.innerHTML=`
+      <div class="grid2">
+        <div class="card"><div class="card-h"><h3>Top 出行人</h3><span class="sub">${c.isAll?rpRange:rpDept} · 次数 / 支出 / 合规率</span></div>
+          <div class="card-b" style="padding:8px 0 4px"><table class="tbl"><thead><tr><th>姓名</th><th>部门</th><th>出行</th><th>支出</th><th>合规率</th></tr></thead>
+            <tbody>${tt.length?tt.map(t=>`<tr><td><div class="who"><div class="av">${initial(t[0])}</div><span class="nm">${t[0]}</span></div></td><td class="muted">${t[1]}</td><td>${t[2]} 次</td><td class="money">${yuan(t[3])}</td><td><span class="tag ${t[4]>=85?'ok':'over'}">${t[4]}%</span></td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">该部门暂无数据</div></td></tr>'}</tbody></table></div></div>
+        <div class="card"><div class="card-h"><h3>出行方式占比</h3><span class="sub">${rpRange}</span></div>
+          <div class="card-b" style="display:flex;align-items:center;gap:22px">${donut(TRAVELMODE.map(m=>[m[0],m[1],m[2]]),{label:'机票占比'})}<div style="flex:1">${TRAVELMODE.map(m=>`<div class="kv"><span class="k"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${m[2]};margin-right:8px"></span>${m[0]}</span><span class="v">${m[1]}%</span></div>`).join('')}</div></div></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="card"><div class="card-h"><h3>热门航线 / 路线</h3><span class="sub">出行次数</span></div><div class="card-b">${barChart(ROUTES.map(r=>[r[0],r[1],r[2]]))}</div></div>
+        <div class="card"><div class="card-h"><h3>提前预订天数分布</h3><span class="sub">占比 %</span></div><div class="card-b">${barChart(ADVBOOK.map(a=>[a[0],a[1],'#1AA260']))}</div></div>
+      </div>`;
+  }
+}
+
+/* ============ overlays ============ */
+function openScrim(){ $('#scrim').classList.add('show'); document.body.style.overflow='hidden'; }
+function openModal(title,sub,body,foot){ $('#modal').innerHTML=`<div class="modal-h">${title}${sub?`<div class="ms">${sub}</div>`:''}</div><div class="modal-b">${body}</div><div class="modal-f">${foot}</div>`; openScrim(); $('#modal').classList.add('show'); }
+function closeAll(){ $('#scrim').classList.remove('show'); $('#drawer').classList.remove('show'); $('#modal').classList.remove('show'); document.body.style.overflow=''; }
+let toastT;
+function toast(msg){ const t=$('#toast'); t.innerHTML=svg(I.check,17)+'<span>'+msg+'</span>'; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeAll(); closeNoti(); closePops(); } });
+document.addEventListener('click',e=>{ if(!e.target.closest('.topsearch')&&!e.target.closest('.company')) closePops(); });
+function refreshBadges(){ const it=document.querySelector('.nav-item[data-k="approval"] .count'); if(it){ it.textContent=PENDING.length; it.style.display=PENDING.length?'flex':'none'; } }
+
+/* ============ topbar: search + company ============ */
+const COMPANIES=['晨星科技集团','晨星科技（北京）分公司','晨星国际 (HK) Ltd.'];
+let curCompany='晨星科技集团';
+function closePops(){ const a=$('#searchPop'),b=$('#companyPop'); if(a)a.classList.remove('show'); if(b)b.classList.remove('show'); }
+function searchInput(q){
+  q=(q||'').trim(); const p=$('#searchPop'); if(!p) return;
+  if(!q){ p.classList.remove('show'); return; }
+  const res=[];
+  MEMBERS.filter(m=>m.name.includes(q)||m.dept.includes(q)).slice(0,5).forEach(m=>res.push(['member',m.name,m.dept+' · '+m.role,m.dept,I.user]));
+  DEPTS.filter(d=>d.includes(q)).slice(0,3).forEach(d=>res.push(['dept',d,'部门',d,I.org]));
+  PENDING.concat(DONE).filter(a=>a.who.includes(q)||a.title.includes(q)).slice(0,4).forEach(a=>res.push(['appr',a.who+' · '+a.title,a.type,a.id,I.approval]));
+  p.innerHTML = res.length
+    ? res.map(r=>`<div class="pop-item" onclick="searchGo('${r[0]}','${r[3]}')"><span class="pi-ic">${svg(r[4],15)}</span><div style="min-width:0"><div>${r[1]}</div><div class="pi-mt">${r[2]}</div></div></div>`).join('')
+    : '<div class="pop-empty">无匹配结果</div>';
+  p.classList.add('show');
+}
+function searchGo(type,key){
+  closePops(); const s=$('#globalSearch'); if(s) s.value='';
+  if(type==='member'||type==='dept'){ memSel=key||'全部'; setView('member'); }
+  else if(type==='appr'){
+    setView('approval');
+    if(DONE.find(x=>x.id===key)){ apTab('done'); openDoneDetail(key); }
+    else if(PENDING.find(x=>x.id===key)){ openDetail(key); }
+  }
+  else { setView('approval'); }
+}
+function toggleCompanyPop(e){
+  e.stopPropagation(); const p=$('#companyPop'); const open=p.classList.contains('show'); closePops();
+  if(!open){ p.innerHTML=COMPANIES.map(c=>`<div class="pop-item ${c===curCompany?'sel':''}" onclick="pickCompany(event,'${c}')">${c}${c===curCompany?svg(I.check,15):''}</div>`).join(''); p.classList.add('show'); }
+}
+function pickCompany(e,c){ e.stopPropagation(); curCompany=c; const el=document.querySelector('.company .cname'); if(el)el.textContent=c; closePops(); toast('已切换企业 · '+c); }
+
+/* ============ export & custom time ============ */
+function exportModal(what){
+  openModal('导出'+(what||'报表'), '选择导出格式', `
+    <div class="seg" id="expFmt"><button class="on" onclick="pickSeg(this)">Excel</button><button onclick="pickSeg(this)">PDF</button><button onclick="pickSeg(this)">CSV</button></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="doExport('${what||'报表'}')">导出</button>`);
+}
+function pickSeg(b){ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); }
+function doExport(what){ const f=$('#expFmt').querySelector('.on').textContent; closeAll(); toast(what+'已导出（'+f+'）'); }
+function customTime(){
+  openModal('自定义时间范围', '选择统计区间', `
+    <div class="grid-f"><div class="field"><label>开始日期</label><input id="ct_s" type="date" value="2026-04-01"></div>
+      <div class="field"><label>结束日期</label><input id="ct_e" type="date" value="2026-06-20"></div></div>`,
+    `<button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="applyCustom()">应用</button>`);
+}
+function applyCustom(){ const s=$('#ct_s').value, e=$('#ct_e').value; if(!s||!e){toast('请选择起止日期');return;} closeAll(); toast('已应用 '+s+' 至 '+e); }
+
+/* ============ notifications ============ */
+let NOTICES=[
+  {id:'n1', type:'approval', title:'有新的待审批', desc:'当前有 5 单待你审批', time:'刚刚', read:false, go:'approval'},
+  {id:'n2', type:'over', title:'超标提醒', desc:'陈静的酒店报销超「≤¥600/晚」标准 ¥160', time:'12 分钟前', read:false, go:'approval'},
+  {id:'n3', type:'budget', title:'预算预警', desc:'财务部年度预算已超支，请及时复核', time:'1 小时前', read:false, go:'budget'},
+  {id:'n4', type:'member', title:'成员加入', desc:'周琳（人力资源部）已加入企业', time:'今天 09:20', read:true, go:'member'},
+  {id:'n5', type:'ok', title:'报销已到账', desc:'赵敏「广州差旅报销 ¥1,640」已打款到账', time:'昨天 18:05', read:true, go:'report'},
+];
+function notiMeta(t){return ({
+  approval:[I.approval,'var(--brand)','var(--brand-soft)'],
+  over:[I.warn,'var(--warn)','var(--warn-soft)'],
+  budget:[I.budget,'var(--warn)','var(--warn-soft)'],
+  member:[I.user,'var(--brand)','var(--brand-soft)'],
+  ok:[I.check,'var(--ok)','var(--ok-soft)']
+})[t]||[I.approval,'var(--brand)','var(--brand-soft)'];}
+let notiFilter='all';
+function renderNoti(){
+  const all=NOTICES, unread=NOTICES.filter(n=>!n.read);
+  const list = notiFilter==='unread'?unread:all;
+  $('#notiFilter').innerHTML =
+    `<button class="${notiFilter==='all'?'on':''}" onclick="setNotiFilter('all')">全部 ${all.length}</button>`+
+    `<button class="${notiFilter==='unread'?'on':''}" onclick="setNotiFilter('unread')">未读 ${unread.length}</button>`;
+  $('#notiList').innerHTML = list.length ? list.map(n=>{const m=notiMeta(n.type);
+    return `<div class="noti-item ${n.read?'':'unread'}" onclick="readNoti('${n.id}')">
+      <div class="ni-ic" style="background:${m[2]};color:${m[1]}">${svg(m[0],17)}</div>
+      <div style="flex:1;min-width:0"><div class="ni-tt">${n.title}</div><div class="ni-ds">${n.desc}</div><div class="ni-tm">${n.time}</div></div>
+      ${n.read?'':'<span class="ni-un"></span>'}</div>`;}).join('')
+    : `<div class="noti-empty">${notiFilter==='unread'?'没有未读通知':'暂无通知'}</div>`;
+  const cnt=$('#notiCount'); cnt.textContent=unread.length?unread.length+' 条未读':''; cnt.style.display=unread.length?'inline-flex':'none';
+}
+function setNotiFilter(f){ notiFilter=f; renderNoti(); }
+function upsertNotice(id,count,data){
+  const i=NOTICES.findIndex(n=>n.id===id);
+  if(count>0){ if(i<0){ NOTICES.unshift(Object.assign({id,time:'刚刚',read:false},data)); } else { Object.assign(NOTICES[i],data); } }
+  else if(i>=0){ NOTICES.splice(i,1); }
+}
+function syncNotices(){
+  const overN=PENDING.filter(p=>p.comp==='超标').length;
+  const overB=BUDGETS.filter(b=>b.used/b.year>1).length;
+  upsertNotice('n1', PENDING.length, {type:'approval',title:'有新的待审批',desc:`当前有 ${PENDING.length} 单待你审批`,go:'approval'});
+  upsertNotice('n2', overN, {type:'over',title:'超标提醒',desc:`有 ${overN} 单超标申请待你核定`,go:'approval'});
+  upsertNotice('n3', overB, {type:'budget',title:'预算预警',desc:`${overB} 个部门预算已超支，请复核`,go:'budget'});
+  updateNotiDot(); if(notiOpen) renderNoti();
+}
+function updateNotiDot(){ const u=NOTICES.filter(n=>!n.read).length; $('#notiDot').style.display=u?'block':'none'; }
+let notiOpen=false;
+function toggleNoti(){ notiOpen?closeNoti():showNoti(); }
+function showNoti(){ renderNoti(); $('#notiPop').classList.add('show'); $('#notiScrim').classList.add('show'); notiOpen=true; }
+function closeNoti(){ $('#notiPop').classList.remove('show'); $('#notiScrim').classList.remove('show'); notiOpen=false; }
+function readNoti(id){ const n=NOTICES.find(x=>x.id===id); if(!n) return; n.read=true; updateNotiDot(); closeNoti(); if(n.go) setView(n.go); }
+function markAllRead(){ NOTICES.forEach(n=>n.read=true); updateNotiDot(); renderNoti(); toast('已全部标为已读'); }
+
+/* ============ login ============ */
+function doLogin(){ $('#login').classList.add('hide'); toast('欢迎回来，韩晓东'); }
+function logout(){ $('#login').classList.remove('hide'); }
+
+/* ============ boot ============ */
+$('#nav').innerHTML = NAV.map(n=> n.g
+  ? `<div class="nav-label">${n.g}</div>`
+  : `<div class="nav-item ${n.k==='overview'?'on':''}" data-k="${n.k}" onclick="setView('${n.k}')" tabindex="0" role="button" onkeydown="if(event.key==='Enter')setView('${n.k}')">${svg(I[n.i],18)}<span>${n.t}</span>${n.k==='approval'?`<span class="count">${PENDING.length}</span>`:''}</div>`
+).join('');
+setView('overview');
+syncNotices();
+</script>
+</body>
+</html>
